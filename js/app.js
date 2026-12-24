@@ -299,7 +299,7 @@
     if (p.level === "dual") notes.push({ t: "Pe lângă dosarul academic, treci printr-o selecție la companie: pregătește un CV și o scrisoare de intenție." });
 
     if (p.country === "RO") {
-      const hasFee = p.feeEUR > 0; // școlile postliceale de stat și programele duale nu au locuri cu taxă
+      const hasFee = p.feeEUR > 0;
       res.cb = chance(p.cut.b);
       res.ct = chance(p.cut.t);
       res.feeOk = p.feeEUR <= budget.max;
@@ -314,7 +314,6 @@
       res.overBudget = !res.feeOk && !p.needBlind;
       if (!res.feeOk && p.needBlind) notes.unshift({ t: "Taxa oficială depășește bugetul tău, dar universitatea acoperă integral nevoia financiară demonstrată. Costul real depinde de venitul familiei.", good: true });
     }
-    // potrivirea = șanse (plafonate, ca programele „prea sigure” să nu domine) + domeniu + materii preferate
     const dom = Math.max(...p.domains.filter(d => S.domains.includes(d)).map(d => domainPct[d] || 0), 0);
     res.rank = 0.55 * Math.min(res.main, 80) + 0.25 * dom + 20 * fit;
     res.roi = roi(p);
@@ -524,7 +523,6 @@
     st.read(form);
     const msg = st.validate();
     if (msg) { err.textContent = msg; return; }
-    // dacă se schimbă profilul, materiile sau preferințele de carieră, recalculăm sugestiile de domenii
     if (S.step === 0 || S.step === 2) {
       const sig = [S.profile, S.subjects.join(","), S.salary, S.work.join(",")].join("|");
       if (sig !== S.sig) { S.domains = []; S.sig = sig; }
@@ -695,7 +693,6 @@
       </aside>`;
   }
 
-  // text simplu pentru părinți: primele opțiuni, șansele și costurile
   function parentSummary(list) {
     const lines = [
       "UniFinder Global – rezumat pentru părinți",
@@ -807,6 +804,7 @@
         </div>
       </div>`;
     $("#parent-text").value = parentSummary(all.filter(r => !r.overBudget).sort(sorters.fit));
+    highlightDatesInElement($("#results"));
   }
 
   $("#results").addEventListener("click", e => {
@@ -872,6 +870,7 @@
         </table></div>`}
         <p class="r-note">Costurile, salariile și șansele sunt estimări orientative. Verifică pe site-urile oficiale înainte să aplici.</p>
       </div>`;
+    highlightDatesInElement($("#compare"));
   }
   function openCompare() {
     $("#compare").hidden = false; renderCompare();
@@ -911,6 +910,7 @@
       ? list.slice(0, cat.shown).map(catalogCard).join("")
       : `<div class="empty"><p>Niciun program nu se potrivește căutării. Încearcă alte filtre.</p></div>`;
     $("#cat-more").hidden = list.length <= cat.shown;
+    highlightDatesInElement($("#cat-list"));
   }
   function initCatalog() {
     const opt = (v, l) => `<option value="${v}">${l}</option>`;
@@ -982,6 +982,44 @@
       + "\n\nDatele sunt orientative; verifică termenele exacte pe site-urile oficiale.";
   }
 
+  function highlightDatesInElement(root) {
+    if (!root) return;
+    const months = "(?:ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|ian\\.?|feb\\.?|mar\\.?|apr\\.?|iun\\.?|iul\\.?|aug\\.?|sept?\\.?|oct\\.?|nov\\.?|dec\\.?)";
+    const re = new RegExp(
+      `(\\b\\d{1,2}\\s+${months}(?:\\s+\\d{4})?\\b|\\b${months}\\s*[–-]\\s*${months}(?:\\s+\\d{4})?\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}\\b)`,
+      "gi"
+    );
+    const skip = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE", "OPTION"]);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      const p = n.parentElement;
+      if (!p || skip.has(p.tagName) || p.closest(".date-orange")) continue;
+      re.lastIndex = 0;
+      if (re.test(n.nodeValue)) nodes.push(n);
+    }
+
+    nodes.forEach(n => {
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      const txt = n.nodeValue;
+      re.lastIndex = 0;
+      txt.replace(re, (m, _g, off) => {
+        if (off > last) frag.appendChild(document.createTextNode(txt.slice(last, off)));
+        const el = document.createElement("strong");
+        el.className = "date-orange";
+        el.textContent = m;
+        frag.appendChild(el);
+        last = off + m.length;
+        return m;
+      });
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
   function copyFrom(ta, st, okMsg) {
     const fallback = () => { ta.focus(); ta.select(); st.textContent = "Textul este selectat: apasă Ctrl+C (sau „Copiază” pe telefon)."; };
     try { navigator.clipboard.writeText(ta.value).then(() => { st.textContent = okMsg; }, fallback); } catch (err) { fallback(); }
@@ -1009,11 +1047,15 @@
   initCatalog();
   const schSel = $("#sch-country");
   schSel.innerHTML = Object.entries(COUNTRIES).map(([id, c]) => `<option value="${id}">${c.name}</option>`).join("");
-  const renderSch = () => { $("#sch-list").innerHTML = scholarshipsHTML([schSel.value]); };
+  const renderSch = () => {
+    $("#sch-list").innerHTML = scholarshipsHTML([schSel.value]);
+    highlightDatesInElement($("#sch-list"));
+  };
   schSel.addEventListener("input", renderSch); renderSch();
   refreshHearts();
   $("#premium-cta").addEventListener("click", () => { $("#premium-msg").hidden = false; });
   document.querySelectorAll("[data-flag]").forEach(el => { el.outerHTML = flag(el.dataset.flag); });
+  highlightDatesInElement($("#tari"));
 
   // dacă utilizatorul a completat deja chestionarul, îi reafișăm rezultatele
   if (S.countries.length && S.domains.length && S.budget && S.step === steps.length - 1) {
