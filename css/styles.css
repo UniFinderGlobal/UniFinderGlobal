@@ -446,11 +446,11 @@ details.more .more-body p { margin: .4em 0; }
 
 @media (max-width: 900px) { .cat-filters { grid-template-columns: 1fr 1fr; } .cat-search { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .cat-filters { grid-template-columns: 1fr; } .saved-bar { padding-left: 14px; gap: 10px; } }
+/* Unifică ziua cu luna și anul, ascunde duplicatul */
 .tl .tl-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .tl .tl-head h4,
@@ -464,6 +464,10 @@ details.more .more-body p { margin: .4em 0; }
   text-transform: inherit;
   color: inherit;
   line-height: inherit;
+}
+
+.tl .tl-days {
+  order: -1; /* pune ziua înaintea lunii: 13 IANUARIE 2027 */
 }
 
 .tl .tl-day-inline {
