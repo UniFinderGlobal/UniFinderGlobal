@@ -446,3 +446,26 @@ details.more .more-body p { margin: .4em 0; }
 
 @media (max-width: 900px) { .cat-filters { grid-template-columns: 1fr 1fr; } .cat-search { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .cat-filters { grid-template-columns: 1fr; } .saved-bar { padding-left: 14px; gap: 10px; } }
+.tl .tl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tl .tl-head h4,
+.tl .tl-days,
+.tl .tl-day {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  line-height: inherit;
+}
+
+.tl .tl-day-inline {
+  display: none;
+}
