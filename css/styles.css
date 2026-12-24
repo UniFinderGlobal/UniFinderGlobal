@@ -446,34 +446,3 @@ details.more .more-body p { margin: .4em 0; }
 
 @media (max-width: 900px) { .cat-filters { grid-template-columns: 1fr 1fr; } .cat-search { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .cat-filters { grid-template-columns: 1fr; } .saved-bar { padding-left: 14px; gap: 10px; } }
-/* Termenele tale, lună cu lună — ziua pe aceeași linie și cu același font ca luna/anul */
-.timeline-item,
-.deadline-card,
-.deadlines-list .card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-}
-
-.timeline-date,
-.deadline-month,
-.deadline-day {
-  display: inline;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: inherit;
-  line-height: 1.2;
-}
-
-/* Dacă descrierea trebuie să rămână dedesubt, pe rând nou */
-.timeline-desc,
-.deadline-text {
-  flex-basis: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
