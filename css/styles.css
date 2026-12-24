@@ -473,3 +473,16 @@ details.more .more-body p { margin: .4em 0; }
 .tl .tl-day-inline {
   display: none;
 }
+.date-orange {
+  color: #ff7a45; /* sau #ff7a00 dacă vrei un portocaliu mai intens */
+  font-weight: 700;
+}
+
+/* Calendarul de termene: ziua + luna + anul în portocaliu și bold */
+.tl .tl-head,
+.tl .tl-head h4,
+.tl .tl-days,
+.tl .tl-day {
+  color: #ff7a45;
+  font-weight: 700;
+}
