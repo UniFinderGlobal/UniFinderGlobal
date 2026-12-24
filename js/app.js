@@ -970,8 +970,11 @@
       if (!groups.length || groups[groups.length - 1].key !== key) groups.push({ key, items: [] });
       groups[groups.length - 1].items.push(e);
     });
-    return `<ol class="tl">${groups.map(g => `<li><h4>${g.key}</h4><ul>${g.items.map(e =>
-      `<li><span class="tl-day">${e.date.getDate()}</span>${COUNTRIES[e.c] ? flag(e.c) : ""}<span>${e.t}</span></li>`).join("")}</ul></li>`).join("")}</ol>`;
+    return `<ol class="tl">${groups.map(g => `<li>
+      <div class="tl-head"><h4>${g.key}</h4><span class="tl-days">${g.items.map(e => `<span class="tl-day">${e.date.getDate()}</span>`).join(" · ")}</span></div>
+      <ul>${g.items.map(e =>
+        `<li><span class="tl-day-inline">${e.date.getDate()}</span>${COUNTRIES[e.c] ? flag(e.c) : ""}<span>${e.t}</span></li>`).join("")}</ul>
+    </li>`).join("")}</ol>`;
   }
   function timelineText(countries) {
     return "Calendarul meu de admitere – UniFinder Global\n\n" + timelineEvents(countries)
