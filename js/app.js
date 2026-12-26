@@ -80,11 +80,12 @@
     en: "", gpa: "", bac: "", bacUnknown: true,
     english: "", sat: "", german: "no", spanish: "no", french: "no", nordic: "no", olymp: "no", prep: "",
     salary: "none", work: [], workWhere: "unknown", levels: Object.keys(LEVELS),
-    domains: [], budget: "", countries: [], learnLang: false, showOver: false
+    domains: [], budget: "", countries: [], learnLang: false, showOver: false, sig: ""
   });
 
   let S = load() || defaultState();
   let resultsCache = null;
+  let lastSubmissionSig = "";
   let view = { sort: "fit", country: "all", tab: null, parent: false };
 
   // ───────────── utilitare ─────────────
@@ -110,6 +111,69 @@
   const fmt = n => n.toLocaleString("ro-RO");
   const byId = (arr, id) => arr.find(x => x.id === id);
 
+  // ───────────── sincronizare supabase (opțională, fără blocare UI) ─────────────
+  const cloud = () => window.UniFinderCloud || null;
+
+  async function syncVariantsFromCloud() {
+    const c = cloud();
+    if (!c || typeof c.getUser !== "function" || typeof c.loadVariants !== "function") return;
+    try {
+      const user = await c.getUser();
+      if (!user) return;
+      const remote = await c.loadVariants();
+      if (!Array.isArray(remote) || !remote.length) return;
+      const remoteIds = remote
+        .map(row => row?.program_id || row?.variant_id || row?.id)
+        .filter(id => typeof id === "string" && PROGRAMS.some(p => p.id === id));
+      if (!remoteIds.length) return;
+      saved = Array.from(new Set([...saved, ...remoteIds]));
+      saveSaved();
+      refreshHearts();
+    } catch (e) { /* ignorăm erorile de rețea în fundal */ }
+  }
+
+  async function syncVariantToggle(id, isSaved) {
+    const c = cloud();
+    if (!c || typeof c.getUser !== "function") return;
+    try {
+      const user = await c.getUser();
+      if (!user) return;
+      const p = progById(id);
+      if (isSaved && typeof c.saveVariant === "function") {
+        await c.saveVariant(id, { program_id: id, program: p?.program, uni: p?.uni, country: p?.country });
+      } else if (!isSaved && typeof c.deleteVariant === "function") {
+        await c.deleteVariant(id);
+      }
+    } catch (e) { /* păstrăm starea locală */ }
+  }
+
+  async function syncQuizSubmission(list) {
+    const c = cloud();
+    if (!c || typeof c.getUser !== "function" || typeof c.submitQuiz !== "function") return;
+    try {
+      const user = await c.getUser();
+      if (!user) return;
+      const countries = Array.from(new Set((list || []).map(r => r?.p?.country).filter(Boolean)));
+      const summary = {
+        academicIndex: Number(academicIndex().toFixed(2)),
+        profile: S.profile,
+        clasa: S.clasa,
+        domains: S.domains,
+        budget: S.budget,
+        topPrograms: (list || []).slice(0, 5).map(r => ({
+          id: r.p.id,
+          program: r.p.program,
+          country: r.p.country,
+          chance: r.p.country === "RO" ? r.cb : r.ca
+        }))
+      };
+      const sig = JSON.stringify({ user: user.id, countries, summary });
+      if (sig === lastSubmissionSig) return;
+      lastSubmissionSig = sig;
+      await c.submitQuiz({ ...S }, summary, countries);
+    } catch (e) { /* nu blocăm afișarea rezultatelor */ }
+  }
+
   function radioGroup(name, items, current, cls = "options") {
     return `<div class="${cls}" role="radiogroup">` + items.map(it => `
       <label class="opt"><input type="radio" name="${name}" value="${it.id}" ${current === it.id ? "checked" : ""}>
@@ -134,7 +198,7 @@
     if (bac != null && gpa != null) idx = 0.7 * bac + 0.3 * gpa; // formula folosită de ASE
     else if (bac != null) idx = bac;
     else {
-      idx = gpa - 0.35; // media de bac iese de obicei puțin sub media din liceu
+      idx = (gpa ?? 7) - 0.35; // media de bac iese de obicei puțin sub media din liceu
       if (en != null) idx = 0.75 * idx + 0.25 * en;
     }
     return clamp(idx, 1, 10);
@@ -365,15 +429,15 @@
         <div class="step-head"><p class="step-kicker">Filtrul 2 din 4</p>
           <h2>Notele și examenele tale</h2>
           <p>Le folosim ca să estimăm cât de competitiv(ă) ești la fiecare program. Poți pune și estimări.</p></div>
-       <div class="num-row">
-  <div class="num-field"><label for="f-en">Media de admitere la liceu</label><small>Evaluarea Națională, clasa a VIII-a (opțional)</small>
-    <input id="f-en" name="en" type="text" inputmode="decimal" placeholder="ex. 8,75" value="${S.en}"></div>
-  <div class="num-field"><label for="f-gpa">Media generală la liceu</label><small>clasele IX–${S.clasa === "11" ? "X (sau de până acum)" : "XI"}</small>
-    <input id="f-gpa" name="gpa" type="text" inputmode="decimal" placeholder="ex. 9,20" value="${S.gpa}" required></div>
-  <div class="num-field"><label for="f-bac">Media la Bacalaureat</label><small>obținută sau estimată</small>
-    <input id="f-bac" name="bac" type="text" inputmode="decimal" placeholder="ex. 9,00" value="${S.bac}" ${S.bacUnknown ? "disabled" : ""}>
-    <label class="check"><input type="checkbox" name="bacUnknown" ${S.bacUnknown ? "checked" : ""}> Nu știu încă (o estimăm din mediile tale)</label></div>
-</div>
+        <div class="num-row">
+          <div class="num-field"><label for="f-en">Media de admitere la liceu</label><small>Evaluarea Națională, clasa a VIII-a (opțional)</small>
+            <input id="f-en" name="en" type="text" inputmode="decimal" placeholder="ex. 8,75" value="${S.en}"></div>
+          <div class="num-field"><label for="f-gpa">Media generală la liceu</label><small>clasele IX–${S.clasa === "11" ? "X (sau de până acum)" : "XI"}</small>
+            <input id="f-gpa" name="gpa" type="text" inputmode="decimal" placeholder="ex. 9,20" value="${S.gpa}" required></div>
+          <div class="num-field"><label for="f-bac">Media la Bacalaureat</label><small>obținută sau estimată</small>
+            <input id="f-bac" name="bac" type="text" inputmode="decimal" placeholder="ex. 9,00" value="${S.bac}" ${S.bacUnknown ? "disabled" : ""}>
+            <label class="check"><input type="checkbox" name="bacUnknown" ${S.bacUnknown ? "checked" : ""}> Nu știu încă (o estimăm din mediile tale)</label></div>
+        </div>
         <fieldset class="q-block"><legend>Examene Cambridge / certificat de engleză</legend>
           <p class="q-help">Necesare pentru programele în engleză din Olanda, Suedia sau Spania. Dacă nu vrei Cambridge, IELTS sau TOEFL sunt alternative.</p>
           ${radioGroup("english", ENGLISH, S.english)}</fieldset>
@@ -392,11 +456,8 @@
       mount: f => {
         const cb = f.querySelector("input[name=bacUnknown]"), bac = f.querySelector("#f-bac");
         cb.addEventListener("change", () => { bac.disabled = cb.checked; if (!cb.checked) bac.focus(); });
-
         f.querySelectorAll(".num-row input[type=text]").forEach(inp => {
-          inp.addEventListener("input", () => {
-            inp.value = inp.value.replace(/[^0-9.,]/g, "");
-          });
+          inp.addEventListener("input", () => { inp.value = inp.value.replace(/[^0-9.,]/g, ""); });
         });
       },
       read: f => {
@@ -510,7 +571,7 @@
   }
 
   function startQuiz(reset) {
-    if (reset) { S = defaultState(); save(); }
+    if (reset) { S = defaultState(); save(); lastSubmissionSig = ""; }
     $("#results").hidden = true;
     $("#quiz").hidden = false;
     renderStep();
@@ -531,7 +592,7 @@
       S.step++; save(); renderStep();
       $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
-      save(); showResults();
+      save(); showResults(true);
     }
   });
   $("#btn-back").addEventListener("click", () => {
@@ -543,7 +604,7 @@
   }));
 
   // ───────────── rezultate ─────────────
-  function showResults() {
+  function showResults(shouldSync = false) {
     resultsCache = computeResults();
     view = { sort: "fit", country: "all", tab: S.countries[0], parent: false };
     $("#quiz").hidden = true;
@@ -551,6 +612,7 @@
     r.hidden = false;
     renderResults();
     r.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (shouldSync) syncQuizSubmission(resultsCache);
   }
 
   function profileSummary() {
@@ -804,7 +866,6 @@
         </div>
       </div>`;
     $("#parent-text").value = parentSummary(all.filter(r => !r.overBudget).sort(sorters.fit));
-    highlightDatesInElement($("#results"));
   }
 
   $("#results").addEventListener("click", e => {
@@ -837,8 +898,11 @@
     if (!$("#compare").hidden) renderCompare();
   }
   function toggleSave(id) {
-    saved = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id];
-    saveSaved(); refreshHearts();
+    const willSave = !saved.includes(id);
+    saved = willSave ? [...saved, id] : saved.filter(x => x !== id);
+    saveSaved();
+    refreshHearts();
+    syncVariantToggle(id, willSave);
   }
 
   function renderCompare() {
@@ -870,7 +934,6 @@
         </table></div>`}
         <p class="r-note">Costurile, salariile și șansele sunt estimări orientative. Verifică pe site-urile oficiale înainte să aplici.</p>
       </div>`;
-    highlightDatesInElement($("#compare"));
   }
   function openCompare() {
     $("#compare").hidden = false; renderCompare();
@@ -910,7 +973,6 @@
       ? list.slice(0, cat.shown).map(catalogCard).join("")
       : `<div class="empty"><p>Niciun program nu se potrivește căutării. Încearcă alte filtre.</p></div>`;
     $("#cat-more").hidden = list.length <= cat.shown;
-    highlightDatesInElement($("#cat-list"));
   }
   function initCatalog() {
     const opt = (v, l) => `<option value="${v}">${l}</option>`;
@@ -982,44 +1044,6 @@
       + "\n\nDatele sunt orientative; verifică termenele exacte pe site-urile oficiale.";
   }
 
-  function highlightDatesInElement(root) {
-    if (!root) return;
-    const months = "(?:ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|ian\\.?|feb\\.?|mar\\.?|apr\\.?|iun\\.?|iul\\.?|aug\\.?|sept?\\.?|oct\\.?|nov\\.?|dec\\.?)";
-    const re = new RegExp(
-      `(\\b\\d{1,2}\\s+${months}(?:\\s+\\d{4})?\\b|\\b${months}\\s*[–-]\\s*${months}(?:\\s+\\d{4})?\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}\\b)`,
-      "gi"
-    );
-    const skip = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE", "OPTION"]);
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-
-    while (walker.nextNode()) {
-      const n = walker.currentNode;
-      const p = n.parentElement;
-      if (!p || skip.has(p.tagName) || p.closest(".date-orange")) continue;
-      re.lastIndex = 0;
-      if (re.test(n.nodeValue)) nodes.push(n);
-    }
-
-    nodes.forEach(n => {
-      const frag = document.createDocumentFragment();
-      let last = 0;
-      const txt = n.nodeValue;
-      re.lastIndex = 0;
-      txt.replace(re, (m, _g, off) => {
-        if (off > last) frag.appendChild(document.createTextNode(txt.slice(last, off)));
-        const el = document.createElement("strong");
-        el.className = "date-orange";
-        el.textContent = m;
-        frag.appendChild(el);
-        last = off + m.length;
-        return m;
-      });
-      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
-      n.parentNode.replaceChild(frag, n);
-    });
-  }
-
   function copyFrom(ta, st, okMsg) {
     const fallback = () => { ta.focus(); ta.select(); st.textContent = "Textul este selectat: apasă Ctrl+C (sau „Copiază” pe telefon)."; };
     try { navigator.clipboard.writeText(ta.value).then(() => { st.textContent = okMsg; }, fallback); } catch (err) { fallback(); }
@@ -1047,15 +1071,12 @@
   initCatalog();
   const schSel = $("#sch-country");
   schSel.innerHTML = Object.entries(COUNTRIES).map(([id, c]) => `<option value="${id}">${c.name}</option>`).join("");
-  const renderSch = () => {
-    $("#sch-list").innerHTML = scholarshipsHTML([schSel.value]);
-    highlightDatesInElement($("#sch-list"));
-  };
+  const renderSch = () => { $("#sch-list").innerHTML = scholarshipsHTML([schSel.value]); };
   schSel.addEventListener("input", renderSch); renderSch();
   refreshHearts();
+  syncVariantsFromCloud();
   $("#premium-cta").addEventListener("click", () => { $("#premium-msg").hidden = false; });
   document.querySelectorAll("[data-flag]").forEach(el => { el.outerHTML = flag(el.dataset.flag); });
-  highlightDatesInElement($("#tari"));
 
   // dacă utilizatorul a completat deja chestionarul, îi reafișăm rezultatele
   if (S.countries.length && S.domains.length && S.budget && S.step === steps.length - 1) {
