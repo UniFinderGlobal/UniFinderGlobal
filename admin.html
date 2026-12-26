@@ -20,7 +20,7 @@
     .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--line); }
     .admin-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.88rem; min-width: 1100px; text-align: left; }
     .admin-table th, .admin-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .admin-table th { background: var(--navy); color: #fff; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; sticky: top; }
+    .admin-table th { background: var(--navy); color: #fff; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; }
     .admin-table tr:hover { background: #fbfaf7; }
     .details-box { background: #f3f0e8; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; line-height: 1.5; color: #2d3748; display: grid; gap: 4px; border: 1px solid #e2d9c8; }
     .details-box strong { color: var(--navy); }
@@ -46,7 +46,7 @@
   <main class="admin-container">
     <div class="wrap">
       <a href="index.html" class="nav-back">← Înapoi la site</a>
-      
+
       <div class="admin-bar">
         <div>
           <h1 class="admin-title">Panou de Administrare</h1>
@@ -161,7 +161,7 @@
       async function loadData() {
         showStatus("Se încarcă răspunsurile utilizatorilor...", "loading");
         tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 40px;">Se încarcă datele...</td></tr>`;
-        
+
         try {
           submissions = await cloud.adminGetSubmissions();
           showStatus("", "");
@@ -182,20 +182,22 @@
         tbody.innerHTML = submissions.map(sub => {
           const ans = sub.answers || {};
           const sum = sub.results_summary || {};
-          
+
           // Formare detalii academice
           const profileLabel = ans.profile || "-";
           const classLabel = ans.clasa ? `Clasa a ${ans.clasa}-a` : "-";
-          const subjectsList = Array.isArray(ans.subjects) ? ans.subjects.map(s => `<span class="badge-sub">${s}</span>`).join("") : "-";
-          const noteText = `Media liceu: <strong>${ans.gpa || "-"}</strong> | Bac: <strong>${ans.bacUnknown ? "Estimat" : (ans.bac || "-")}</strong> | EN: <strong>${ans.en || "-"}</strong>`;
-          const languageTests = `Engleză: <strong>${ans.english || "-"}</strong> | SAT: <strong>${ans.sat || "-"}</strong>${ans.german !== 'no' ? ` | DE: <strong>${ans.german}</strong>` : ''}${ans.french !== 'no' ? ` | FR: <strong>${ans.french}</strong>` : ''}`;
-          const olympPrep = `Olimpiadă: <strong>${ans.olymp || "nu"}</strong> | Pregătire examen: <strong>${ans.prep || "-"}</strong>`;
+          const subjectsList = Array.isArray(ans.subjects) && ans.subjects.length
+            ? ans.subjects.map(s => `<span class="badge-sub">${escapeHtml(s)}</span>`).join("")
+            : "-";
+          const noteText = `Media liceu: <strong>${escapeHtml(ans.gpa || "-")}</strong> | Bac: <strong>${ans.bacUnknown ? "Estimat" : escapeHtml(ans.bac || "-")}</strong> | EN: <strong>${escapeHtml(ans.en || "-")}</strong>`;
+          const languageTests = `Engleză: <strong>${escapeHtml(ans.english || "-")}</strong> | SAT: <strong>${escapeHtml(ans.sat || "-")}</strong>${ans.german && ans.german !== "no" ? ` | DE: <strong>${escapeHtml(ans.german)}</strong>` : ""}${ans.french && ans.french !== "no" ? ` | FR: <strong>${escapeHtml(ans.french)}</strong>` : ""}`;
+          const olympPrep = `Olimpiadă: <strong>${escapeHtml(ans.olymp || "nu")}</strong> | Pregătire examen: <strong>${escapeHtml(ans.prep || "-")}</strong>`;
 
           // Formare detalii carieră & preferințe
-          const salary = ans.salary === "none" ? "Fără prioritate" : `${ans.salary} lei/lună`;
+          const salary = !ans.salary || ans.salary === "none" ? "Fără prioritate" : `${escapeHtml(ans.salary)} lei/lună`;
           const workStyle = Array.isArray(ans.work) && ans.work.length ? ans.work.join(", ") : "Nespecificat";
           const workWhere = ans.workWhere === "ro" ? "România" : ans.workWhere === "study" ? "Țara studiilor" : "Nu știe";
-          const levels = Array.isArray(ans.levels) ? ans.levels.join(", ") : "-";
+          const levels = Array.isArray(ans.levels) && ans.levels.length ? ans.levels.join(", ") : "-";
 
           // Buget & Țări
           const budget = ans.budget || "-";
@@ -203,14 +205,24 @@
           const learnLang = ans.learnLang ? "Da" : "Nu";
 
           // Domenii & Recomandări de top
-          const domains = Array.isArray(ans.domains) ? ans.domains.map(d => `<span class="badge-sub" style="background:#fff1d6; color:#8a5800;">${d}</span>`).join("") : "-";
-          const topRecs = Array.isArray(sum.topPrograms) ? sum.topPrograms.slice(0, 3).map(p => `• ${p.program} (${p.country})`).join("<br>") : "-";
+          const domains = Array.isArray(ans.domains) && ans.domains.length
+            ? ans.domains.map(d => `<span class="badge-sub" style="background:#fff1d6; color:#8a5800;">${escapeHtml(d)}</span>`).join("")
+            : "-";
+          const topRecs = Array.isArray(sum.topPrograms) && sum.topPrograms.length
+            ? sum.topPrograms.slice(0, 3).map(p => `• ${escapeHtml(p.program)} (${escapeHtml(p.country)})`).join("<br>")
+            : "-";
+
+          const userCell = sub.user_id
+            ? `<span style="font-size:0.75rem; word-break:break-all; color:var(--muted);">${escapeHtml(sub.user_id)}</span>`
+            : `<span class="badge-sub" style="background:#fef3c7; color:#92400e;">Fără cont (anonim)</span>`;
+
+          const idxVal = typeof sum.academicIndex === "number" ? sum.academicIndex.toFixed(2) : "-";
 
           return `
             <tr>
               <td><strong>${formatDateTime(sub.submitted_at)}</strong></td>
-              <td style="font-size:0.75rem; word-break:break-all; color:var(--muted);">${escapeHtml(sub.user_id)}</td>
-              <td><span style="font-weight:800; font-size:1.1rem; color:var(--accent);">${sum.academicIndex ? sum.academicIndex.toFixed(2) : "-"}</span></td>
+              <td>${userCell}</td>
+              <td><span style="font-weight:800; font-size:1.1rem; color:var(--accent);">${idxVal}</span></td>
               <td>
                 <div class="details-box">
                   <div><strong>Profil:</strong> ${escapeHtml(profileLabel)} (${escapeHtml(classLabel)})</div>
@@ -258,7 +270,7 @@
         }
 
         const headers = [
-          "data_completare", "user_id", "indice_academic",
+          "data_completare", "tip_utilizator", "user_id", "indice_academic",
           "clasa", "profil_liceu", "materii_alese",
           "media_liceu", "bac_estimat_sau_obtinut", "bac_necunoscut", "media_admitere_liceu",
           "certificat_engleza", "sat", "german", "spaniolă", "franceză", "nordică",
@@ -271,15 +283,16 @@
         const rows = submissions.map(sub => {
           const ans = sub.answers || {};
           const sum = sub.results_summary || {};
-          
+
           const topRecs = Array.isArray(sum.topPrograms)
             ? sum.topPrograms.map(p => `${p.program} (${p.country}) - șansă ${p.chance}%`).join(" | ")
             : "";
 
           return [
             sub.submitted_at ?? "",
+            sub.user_id ? "cont" : "anonim",
             sub.user_id ?? "",
-            sum.academicIndex ? sum.academicIndex.toFixed(2) : "",
+            typeof sum.academicIndex === "number" ? sum.academicIndex.toFixed(2) : "",
             ans.clasa ?? "",
             ans.profile ?? "",
             Array.isArray(ans.subjects) ? ans.subjects.join(" | ") : "",
@@ -312,7 +325,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `UniFinder_Admin_Completari_${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `UniFinder_Admin_Completari_${new Date().toISOString().split("T")[0]}.csv`;
         a.click();
         URL.revokeObjectURL(url);
       });
