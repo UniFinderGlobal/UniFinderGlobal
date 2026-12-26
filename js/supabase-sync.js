@@ -1,6 +1,5 @@
-const SUPABASE_URL = "[https://fcuvccgoiemiihawykcy.supabase.co](https://fcuvccgoiemiihawykcy.supabase.co)";
+const SUPABASE_URL = "https://fcuvccgoiemiihawykcy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jfnKpnxIgLZVdSyVlaWw-Q_nuG5O-69";
-
 const sb =
   window.supabase && typeof window.supabase.createClient === "function"
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
