@@ -149,10 +149,9 @@
 
   async function syncQuizSubmission(list) {
     const c = cloud();
-    if (!c || typeof c.getUser !== "function" || typeof c.submitQuiz !== "function") return;
+    if (!c || typeof c.submitQuiz !== "function") return;
     try {
-      const user = await c.getUser();
-      if (!user) return;
+      const user = typeof c.getUser === "function" ? await c.getUser() : null;
       const countries = Array.from(new Set((list || []).map(r => r?.p?.country).filter(Boolean)));
       const summary = {
         academicIndex: Number(academicIndex().toFixed(2)),
@@ -167,7 +166,7 @@
           chance: r.p.country === "RO" ? r.cb : r.ca
         }))
       };
-      const sig = JSON.stringify({ user: user.id, countries, summary });
+      const sig = JSON.stringify({ user: user?.id || "anon", countries, summary });
       if (sig === lastSubmissionSig) return;
       lastSubmissionSig = sig;
       await c.submitQuiz({ ...S }, summary, countries);
