@@ -1,409 +1,6 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ro">
 <head>
-  <<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="js/supabase-sync.js"></script>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UniFinder Global — Consiliere vocațională</title>
-  <meta name="description" content="UniFinder Global: chestionar de consiliere vocațională pentru elevii de clasa a XI-a și a XII-a. Găsește facultăți publice în România, Olanda, Germania, Spania, Norvegia și Suedia, cu șansele tale de admitere.">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="[https://unifinder-global-iota.vercel.app/](https://unifinder-global-iota.vercel.app/)">
-  <script defer src="/_vercel/insights/script.js"></script>
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ro_RO">
-  <meta property="og:site_name" content="UniFinder Global">
-  <meta property="og:title" content="UniFinder Global — Consiliere vocațională">
-  <meta property="og:description" content="Chestionar de consiliere vocațională pentru elevii de clasa a XI-a și a XII-a. Găsește facultăți publice în România, Olanda, Germania, Spania, Norvegia și Suedia, cu șansele tale de admitere.">
-  <meta property="og:url" content="[https://unifinder-global-iota.vercel.app/](https://unifinder-global-iota.vercel.app/)">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="UniFinder Global — Consiliere vocațională">
-  <meta name="twitter:description" content="Descoperă facultăți și rute de studiu potrivite profilului și bugetului tău cu UniFinder Global.">
-
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
-
-  <script type="application/ld+json">
-  {
-    "@context": "[https://schema.org](https://schema.org)",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "[https://unifinder-global-iota.vercel.app/#website](https://unifinder-global-iota.vercel.app/#website)",
-        "url": "[https://unifinder-global-iota.vercel.app/](https://unifinder-global-iota.vercel.app/)",
-        "name": "UniFinder Global",
-        "alternateName": ["UniFinder", "UniFinder Global Consiliere Vocațională"],
-        "description": "Platformă de consiliere vocațională, catalog de programe universitare, burse și calendar de admitere.",
-        "inLanguage": "ro"
-      },
-      {
-        "@type": "WebApplication",
-        "@id": "[https://unifinder-global-iota.vercel.app/#webapp](https://unifinder-global-iota.vercel.app/#webapp)",
-        "name": "UniFinder Global",
-        "url": "[https://unifinder-global-iota.vercel.app/](https://unifinder-global-iota.vercel.app/)",
-        "applicationCategory": "EducationalApplication",
-        "operatingSystem": "Any",
-        "inLanguage": "ro",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "RON"
-        }
-      }
-    ]
-  }
-  </script>
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23172554'/><path d='M14 28l18-9 18 9-18 9z' fill='%23ff7a45'/><path d='M22 33v8c0 3 5 6 10 6s10-3 10-6v-8' fill='none' stroke='%23fff' stroke-width='3'/></svg>">
-</head>
-<body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a href="#top" class="logo" aria-label="UniFinder Global – acasă">
-        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" style="fill:#ffffff;stroke:#13385c;stroke-width:5"/><path d="M29 56L91 56L91 84C78 92 42 92 29 84Z" style="fill:#f27d0c"/><path d="M60 56L91 56L91 84C81 89.5 70 91 60 91Z" style="fill:#d96700"/><polygon points="60,26 104,46 60,66 16,46" style="fill:#ffffff;stroke:#ffffff;stroke-linejoin:round;stroke-width:8"/><polygon points="60,26 104,46 60,66 16,46" style="fill:#f78812;stroke:#f78812;stroke-linejoin:round;stroke-width:2.5"/><line x1="25" y1="50" x2="25" y2="73" style="stroke:#184773;stroke-width:3;stroke-linecap:round"/><circle cx="25" cy="75.5" r="4.3" style="fill:#184773"/><polygon points="25,78.5 19.5,93 30.5,93" style="fill:#184773"/></svg>
-        <span>UniFinder <em>Global</em></span>
-      </a>
-      <nav class="nav" aria-label="Navigare principală">
-        <a href="#cum">Cum funcționează</a>
-        <a href="#catalog">Catalog</a>
-        <a href="#burse">Burse</a>
-        <a href="#tari">Țări</a>
-        <a href="#premium">Premium</a>
-        <a href="#quiz" class="btn btn-small" data-start>Începe testul</a>
-      </nav>
-      <div id="cloud-bar" class="cloud-bar">
-        <button id="btn-auth-open" type="button" class="btn btn-small btn-ghost">Log in</button>
-      </div>
-    </div>
-  </header>
-
-  <div id="auth-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; align-items:center; justify-content:center;">
-    <div style="background:#fff; color:#111827; padding:20px; border-radius:12px; width:min(360px,92vw); display:grid; gap:10px; box-shadow:0 20px 45px rgba(0,0,0,.22);">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong id="auth-modal-title">Autentificare</strong>
-        <button id="btn-auth-close" type="button" aria-label="Închide" style="background:none; border:none; font-size:18px; cursor:pointer;">✕</button>
-      </div>
-      <div id="auth-msg" style="display:none; font-size:13px; padding:8px 10px; border-radius:8px; background:#fee2e2; color:#991b1b;"></div>
-      <div id="auth-logged-out" style="display:grid; gap:8px;">
-        <input id="auth-email" type="email" placeholder="Email" autocomplete="email" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;">
-        <input id="auth-pass" type="password" placeholder="Parolă" autocomplete="current-password" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;">
-        <button id="btn-login" type="button" class="btn btn-small">Intră</button>
-        <button id="btn-signup" type="button" class="btn btn-small btn-ghost">Creează cont</button>
-      </div>
-      <div id="auth-logged-in" style="display:none; gap:8px;">
-        <div id="cloud-status" style="font-size:14px; word-break:break-all;"></div>
-        <button id="btn-admin" type="button" class="btn btn-small" style="display:none;">Panou Admin</button>
-        <button id="btn-logout" type="button" class="btn btn-small btn-ghost">Ieși</button>
-      </div>
-    </div>
-  </div>
-
-  <main id="top">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">Consiliere vocațională · clasele a XI-a și a XII-a</p>
-          <h1>Facultatea potrivită pentru tine, în România, în <span class="hl">Europa</span> sau peste ocean.</h1>
-          <div class="hero-cta">
-            <a href="#quiz" class="btn btn-primary" data-start>Începe chestionarul <span aria-hidden="true">→</span></a>
-            <span class="hint"> 5 minute · gratuit · fără cont</span>
-          </div>
-          <ul class="hero-stats">
-            <li><strong id="stat-countries">15</strong> țări</li>
-            <li><strong id="stat-programs">130</strong> programe analizate</li>
-            <li><strong id="stat-scholarships">25</strong> burse explicate</li>
-            <li><strong>2026</strong> date de admitere</li>
-          </ul>
-        </div>
-        <div class="hero-card" aria-hidden="true">
-          <div class="mini-result">
-            <div class="mini-top"><span data-flag="NL"></span><span>TU Delft · Computer Science</span></div>
-            <div class="meter"><span style="width:68%"></span></div>
-            <div class="mini-meta"><span class="tag tag-mid">Șanse medii</span><span>2.694 €/an</span></div>
-          </div>
-          <div class="mini-result">
-            <div class="mini-top"><span data-flag="RO"></span><span>UB · Informatică</span></div>
-            <div class="meter"><span style="width:82%"></span></div>
-            <div class="mini-meta"><span class="tag tag-high">Șanse mari</span><span>206 buget · 44 taxă</span></div>
-          </div>
-          <div class="mini-result">
-            <div class="mini-top"><span data-flag="DE"></span><span>TUM · Informatik</span></div>
-            <div class="meter"><span style="width:44%"></span></div>
-            <div class="mini-meta"><span class="tag tag-low">Ambițios</span><span>0 € taxă</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CUM FUNCȚIONEAZĂ -->
-    <section id="cum" class="section">
-      <div class="wrap">
-        <h2 class="section-title">Cum funcționează</h2>
-        <ol class="steps-grid">
-          <li><span class="step-num">1</span><h3>Profil &amp; materii</h3><p>Profilul de la liceu și materiile care îți plac.</p></li>
-          <li><span class="step-num">2</span><h3>Note &amp; examene</h3><p>Media de admitere la liceu, mediile din liceu, bacul și, dacă vrei, Cambridge, SAT sau olimpiade.</p></li>
-          <li><span class="step-num">3</span><h3>Carieră</h3><p>Opțional: salariul pe care îl țintești, programul de lucru dorit și tipul de studii.</p></li>
-          <li><span class="step-num">4</span><h3>Domenii sugerate</h3><p>Îți propunem domenii potrivite, cu salarii estimate, iar tu le alegi pe cele care te atrag.</p></li>
-          <li><span class="step-num">5</span><h3>Buget &amp; țară</h3><p>Cât poți plăti pe an și unde vrei să studiezi.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- QUIZ -->
-    <section id="quiz" class="section quiz-section" hidden>
-      <div class="wrap">
-        <div class="quiz-card">
-          <div class="progress" aria-hidden="true">
-            <div class="progress-bar"><span id="progress-fill"></span></div>
-            <ol class="progress-labels" id="progress-labels"></ol>
-          </div>
-          <form id="quiz-form" novalidate>
-            <div id="step-container" aria-live="polite"></div>
-            <p class="form-error" id="form-error" role="alert"></p>
-            <div class="quiz-nav">
-              <button type="button" class="btn btn-ghost" id="btn-back">← Înapoi</button>
-              <button type="submit" class="btn btn-primary" id="btn-next">Continuă →</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- REZULTATE -->
-    <section id="results" class="section results-section" hidden></section>
-
-    <!-- COMPARAȚIE -->
-    <section id="compare" class="section compare-section" hidden></section>
-
-    <!-- CATALOG -->
-    <section id="catalog" class="section">
-      <div class="wrap">
-        <h2 class="section-title">Caută direct printre toate programele</h2>
-        <p class="section-sub">Știi deja ce vrei? Caută, apoi salvează-le pe cele care îți plac în „Lista mea” și compară-le.</p>
-        <div class="cat-filters">
-          <label class="cat-search"><span class="sr-only">Caută</span><input id="cat-q" type="search" placeholder="Caută: medicină, Cluj, TU Delft, informatică…" autocomplete="off"></label>
-          <label><span class="sr-only">Țara</span><select id="cat-country"></select></label>
-          <label><span class="sr-only">Domeniul</span><select id="cat-domain"></select></label>
-          <label><span class="sr-only">Tipul de studii</span><select id="cat-level"></select></label>
-          <label><span class="sr-only">Taxa</span><select id="cat-fee"></select></label>
-        </div>
-        <p class="res-count" id="cat-count" role="status"></p>
-        <div class="cat-grid" id="cat-list"></div>
-        <div class="cat-more-wrap"><button type="button" class="btn btn-ghost" id="cat-more">Arată mai multe</button></div>
-      </div>
-    </section>
-
-    <!-- ȚĂRI -->
-    <section id="tari" class="section section-alt">
-      <div class="wrap">
-        <h2 class="section-title">Unde poți studia</h2>
-        <p class="section-sub">În Europa ne concentrăm pe universitățile <strong>publice</strong>, unde taxele pentru cetățenii UE sunt mici sau zero. Peste ocean am inclus universități publice de top din SUA și Canada, care oferă ajutor financiar complet și studenților internaționali.</p>
-        <div class="country-grid" id="country-grid"></div>
-      </div>
-    </section>
-
-    <!-- BURSE -->
-    <section id="burse" class="section">
-      <div class="wrap">
-        <h2 class="section-title">Burse și sprijin financiar, pe înțeles</h2>
-        <p class="section-sub">Nu doar o listă: la fiecare bursă îți spunem dacă un elev din România e eligibil, ce trebuie verificat sau de ce nu se aplică. După chestionar, verdictul ține cont și de răspunsurile tale.</p>
-        <label class="sch-filter">Țara <select id="sch-country"></select></label>
-        <div id="sch-list"></div>
-      </div>
-    </section>
-
-    <!-- O ZI DE STUDENT -->
-    <section id="zi-de-student" class="section">
-      <div class="wrap">
-        <h2 class="section-title">O zi din viața unui student</h2>
-        <p class="section-sub">Cifrele nu spun totul. Pregătim clipuri scurte, filmate chiar de studenți, în care vezi cum arată o zi obișnuită la facultatea lor. Lucrăm cu facultățile ca primele clipuri să apară lângă programele din rezultate.</p>
-        <div class="day-grid">
-          <div class="day-card"><span class="day-time">08:00</span><h3>Cursuri și laboratoare</h3><p>Cum arată sălile, cât de plin e orarul și cum predau profesorii.</p></div>
-          <div class="day-card"><span class="day-time">13:00</span><h3>Campus și cantină</h3><p>Unde mănânci, unde înveți și cât te costă o zi obișnuită.</p></div>
-          <div class="day-card"><span class="day-time">19:00</span><h3>Cămin și timp liber</h3><p>Cum se locuiește, ce faci după cursuri și cum e orașul pentru un student.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PREMIUM: ARIADNA -->
-    <section id="premium" class="section premium">
-      <div class="wrap premium-grid">
-        <div class="premium-copy">
-          <h2><span class="hl">Ariadna</span>, consilierul tău AI pentru studii.</h2>
-          <p class="premium-lead">Ca Ariadna din mit, care i-a dat lui Tezeu firul ca să iasă din labirint, asistentul nostru te ghidează prin labirintul admiterii, al cazării și al banilor, de la primul chestionar până în prima zi de facultate.</p>
-          <ul class="premium-features">
-            <li><b>Găsește cazarea potrivită.</b> Caută locuri în cămine, camere în chirie și colegi de apartament lângă facultatea ta, compară prețurile și te avertizează la anunțurile suspecte sau la termenele de rezervare din cămine.</li>
-            <li><b>Calculează exact costul vieții.</b> Pornește de la orașul tău și stilul tău de viață: chirie, utilități, mâncare, transport, asigurare, telefon, materiale și cursul valutar. Primești un buget lunar și anual personalizat, plus cât poți câștiga legal dintr-un job part-time.</li>
-            <li><b>Îți crește șansele de admitere.</b> Analizează programul ales și îți face un plan pas cu pas: ce examene să susții și ce scor să țintești, ce materii să aprofundezi, cum să scrii scrisoarea de motivație sau eseurile, ce activități contează, plus simulări de grile și de interviu.</li>
-            <li><b>Ține evidența termenelor.</b> Calendar personal cu toate datele de aplicare, examenele de limbă, documentele și traducerile necesare, cu memento-uri înainte de fiecare termen.</li>
-            <li><b>Birocrație, mură-n gură.</b> Pentru fiecare țară primești lista completă de acte, în ordinea în care trebuie făcute: ce se traduce și ce se legalizează, unde se depune fiecare document, modele de cereri și ce ai de făcut după ce ajungi (înregistrarea adresei, contul bancar, asigurarea de sănătate, viza de student pentru SUA). Ariadna îți verifică dosarul și îți spune ce lipsește.</li>
-          </ul>
-        </div>
-        <div class="premium-card">
-          <div class="plan">
-            <p class="plan-name">Premium</p>
-            <p class="plan-price">49 lei<span>/lună</span></p>
-            <p class="plan-note">sau 299 lei pentru tot sezonul de admitere (12 luni)</p>
-            <ul>
-              <li>Ariadna AI, nelimitat</li>
-              <li>Plan de admitere pentru până la 5 facultăți</li>
-              <li>Căutare de cazare și buget lunar personalizat</li>
-              <li>Calendar de termene cu memento-uri</li>
-              <li>Birocrație pas cu pas, pentru fiecare țară</li>
-            </ul>
-            <button type="button" class="btn btn-primary btn-block" id="premium-cta">Vreau acces la Ariadna</button>
-            <p class="plan-soon" id="premium-msg" hidden>Contactează-ne pe Instagram!</p>
-          </div>
-          <div class="ariadna-sample" aria-label="Exemplu de buget calculat de Ariadna">
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        <div class="logo logo-footer"><span>UniFinder <em>Global</em></span></div>
-        <p>Instrument orientativ de consiliere vocațională. Cifrele de școlarizare provin din documentele oficiale publicate în 2026, iar pragurile, șansele, salariile și calculul de recuperare a investiției sunt estimări. Înainte să aplici, verifică întotdeauna regulamentul de admitere al universității.</p>
-      </div>
-      <p class="copy">© 2026 UniFinder Global</p>
-    </div>
-  </footer>
-
-  <!-- bara „Lista mea” -->
-  <div class="saved-bar" id="saved-bar" hidden>
-    <span id="saved-count"></span>
-    <button type="button" class="btn btn-primary" id="saved-compare" data-act="open-compare">Compară</button>
-  </div>
-
-  <script src="js/data-core.js" defer></script>
-  <script src="js/data-extensions.js" defer></script>
-  <script src="js/app.js" defer></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const modal = document.getElementById("auth-modal");
-      const openBtn = document.getElementById("btn-auth-open");
-      const closeBtn = document.getElementById("btn-auth-close");
-      const msgEl = document.getElementById("auth-msg");
-
-      const showMsg = (text, isError = true) => {
-        if (!msgEl) return;
-        if (!text) {
-          msgEl.style.display = "none";
-          msgEl.textContent = "";
-          return;
-        }
-        msgEl.style.display = "block";
-        msgEl.style.background = isError ? "#fee2e2" : "#dcfce7";
-        msgEl.style.color = isError ? "#991b1b" : "#166534";
-        msgEl.textContent = text;
-      };
-
-      const openModal = () => {
-        showMsg("");
-        if (modal) modal.style.display = "flex";
-      };
-      const closeModal = () => {
-        if (modal) modal.style.display = "none";
-      };
-
-      openBtn?.addEventListener("click", openModal);
-      closeBtn?.addEventListener("click", closeModal);
-      modal?.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
-      });
-
-      const getCloud = () => window.UniFinderCloud || null;
-
-      async function refreshCloudUI() {
-        const cloud = getCloud();
-        const loggedOutBox = document.getElementById("auth-logged-out");
-        const loggedInBox = document.getElementById("auth-logged-in");
-        const statusEl = document.getElementById("cloud-status");
-        const btnAdmin = document.getElementById("btn-admin");
-
-        if (!cloud || (typeof cloud.isReady === "function" && !cloud.isReady())) {
-          if (openBtn) openBtn.textContent = "Log in";
-          if (loggedOutBox) loggedOutBox.style.display = "grid";
-          if (loggedInBox) loggedInBox.style.display = "none";
-          if (btnAdmin) btnAdmin.style.display = "none";
-          return;
-        }
-
-        const user = await cloud.getUser();
-        if (!user) {
-          if (openBtn) openBtn.textContent = "Log in";
-          if (loggedOutBox) loggedOutBox.style.display = "grid";
-          if (loggedInBox) loggedInBox.style.display = "none";
-          if (btnAdmin) btnAdmin.style.display = "none";
-          return;
-        }
-
-        if (openBtn) openBtn.textContent = "Cont";
-        if (statusEl) statusEl.textContent = user.email;
-        if (loggedOutBox) loggedOutBox.style.display = "none";
-        if (loggedInBox) loggedInBox.style.display = "grid";
-
-        const profile = await cloud.getProfile();
-        const isAdmin = profile?.role === "admin";
-        if (btnAdmin) btnAdmin.style.display = isAdmin ? "" : "none";
-      }
-
-      document.getElementById("btn-login")?.addEventListener("click", async () => {
-        const cloud = getCloud();
-        if (!cloud || (typeof cloud.isReady === "function" && !cloud.isReady())) {
-          return showMsg("Serviciul de autentificare nu s-a încărcat. Verifică consola browserului (F12).");
-        }
-        const email = document.getElementById("auth-email")?.value.trim() || "";
-        const password = document.getElementById("auth-pass")?.value || "";
-        if (!email || !password) return showMsg("Completează emailul și parola.");
-        showMsg("");
-        const { error } = await cloud.signIn(email, password);
-        if (error) return showMsg(error.message);
-        await refreshCloudUI();
-        closeModal();
-      });
-
-      document.getElementById("btn-signup")?.addEventListener("click", async () => {
-        const cloud = getCloud();
-        if (!cloud || (typeof cloud.isReady === "function" && !cloud.isReady())) {
-          return showMsg("Serviciul de autentificare nu s-a încărcat. Verifică consola browserului (F12).");
-        }
-        const email = document.getElementById("auth-email")?.value.trim() || "";
-        const password = document.getElementById("auth-pass")?.value || "";
-        if (!email || !password) return showMsg("Completează emailul și parola.");
-        showMsg("");
-        const { error } = await cloud.signUp(email, password);
-        if (error) return showMsg(error.message);
-        showMsg("Cont creat. Verifică emailul dacă este activată confirmarea.", false);
-        await refreshCloudUI();
-      });
-
-      document.getElementById("btn-logout")?.addEventListener("click", async () => {
-        const cloud = getCloud();
-        if (cloud) await cloud.signOut();
-        await refreshCloudUI();
-        closeModal();
-      });
-
-      document.getElementById("btn-admin")?.addEventListener("click", () => {
-        closeModal();
-        window.location.href = "admin.html";
-      });
-
-      refreshCloudUI();
-    });
-  </script>
-</body>
-</html>
-```[cite: 7]<!DOCTYPE html>
-<html lang="ro">
-<head>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script defer src="js/supabase-sync.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panou Admin — UniFinder Global</title>
@@ -411,16 +8,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-sync.js"></script>
   <style>
     body { background: #f8f5ef; min-height: 100vh; display: flex; flex-direction: column; }
     .admin-container { padding: 40px 0; flex: 1; }
     .admin-card { background: #fff; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--line); margin-top: 20px; }
-    .admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
     .admin-title { font-family: var(--font-display); color: var(--navy); margin: 0; }
-    .admin-actions { display: flex; gap: 12px; }
-    .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--line); }
+    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .admin-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stat-pill { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; font-weight: 700; color: var(--navy); }
+    .table-responsive { overflow-x: auto; margin-top: 8px; border-radius: 12px; border: 1px solid var(--line); }
     .admin-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.88rem; min-width: 1100px; text-align: left; }
-    .admin-table th, .admin-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .admin-table th, .admin-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .admin-table th { background: var(--navy); color: #fff; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; }
     .admin-table tr:hover { background: #fbfaf7; }
     .details-box { background: #f3f0e8; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; line-height: 1.5; color: #2d3748; display: grid; gap: 4px; border: 1px solid #e2d9c8; }
@@ -431,6 +32,7 @@
     .status-alert { padding: 12px 16px; border-radius: 8px; font-weight: 600; margin-bottom: 15px; }
     .status-error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
     .status-loading { background: #e1effe; color: #1e429f; border: 1px solid #b3d1ff; }
+    .filter-select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -451,12 +53,23 @@
       <div class="admin-bar">
         <div>
           <h1 class="admin-title">Panou de Administrare</h1>
-          <p style="color: var(--muted); margin: 4px 0 0;">Completări chestionar utilizatori cu toate răspunsurile detaliate</p>
+          <p style="color: var(--muted); margin: 4px 0 0;">Toate completările chestionarului (cu cont și fără cont) + export CSV</p>
         </div>
         <div class="admin-actions">
+          <select id="filter-user-type" class="filter-select" aria-label="Filtrează după tipul utilizatorului">
+            <option value="all">Toți utilizatorii</option>
+            <option value="auth">Doar cu cont</option>
+            <option value="anon">Doar fără cont (anonim)</option>
+          </select>
           <button id="btn-refresh" type="button" class="btn btn-small btn-ghost">Reîncarcă datele</button>
           <button id="btn-export-csv" type="button" class="btn btn-primary btn-small">Export CSV Complet</button>
         </div>
+      </div>
+
+      <div class="admin-stats" id="admin-stats" hidden>
+        <span class="stat-pill" id="stat-total">Total: 0</span>
+        <span class="stat-pill" id="stat-auth">Cu cont: 0</span>
+        <span class="stat-pill" id="stat-anon">Fără cont: 0</span>
       </div>
 
       <div id="admin-status"></div>
@@ -467,12 +80,12 @@
             <thead>
               <tr>
                 <th style="width: 140px;">Data</th>
-                <th style="width: 140px;">Utilizator</th>
+                <th style="width: 150px;">Utilizator</th>
                 <th style="width: 110px;">Indice Academic</th>
                 <th style="width: 250px;">Date Elev (Profil, Note, Limbi)</th>
-                <th style="width: 220px;">Carieră & Preferințe</th>
-                <th style="width: 180px;">Buget & Țări Dorite</th>
-                <th style="width: 250px;">Domenii & Top Recomandări</th>
+                <th style="width: 220px;">Carieră &amp; Preferințe</th>
+                <th style="width: 180px;">Buget &amp; Țări Dorite</th>
+                <th style="width: 250px;">Domenii &amp; Top Recomandări</th>
               </tr>
             </thead>
             <tbody id="admin-submissions-body">
@@ -498,6 +111,11 @@
     document.addEventListener("DOMContentLoaded", async () => {
       const cloud = window.UniFinderCloud;
       const statusEl = document.getElementById("admin-status");
+      const statsEl = document.getElementById("admin-stats");
+      const statTotal = document.getElementById("stat-total");
+      const statAuth = document.getElementById("stat-auth");
+      const statAnon = document.getElementById("stat-anon");
+      const filterSelect = document.getElementById("filter-user-type");
       const tbody = document.getElementById("admin-submissions-body");
       const btnRefresh = document.getElementById("btn-refresh");
       const btnExport = document.getElementById("btn-export-csv");
@@ -528,8 +146,33 @@
         }
       };
 
+      function showStatus(text, type) {
+        if (!text) {
+          statusEl.innerHTML = "";
+          return;
+        }
+        statusEl.innerHTML = `<div class="status-alert status-${escapeHtml(type)}">${escapeHtml(text)}</div>`;
+      }
+
+      function getFilteredSubmissions() {
+        const mode = filterSelect.value;
+        if (mode === "auth") return submissions.filter(s => Boolean(s.user_id));
+        if (mode === "anon") return submissions.filter(s => !s.user_id);
+        return submissions;
+      }
+
+      function updateStats() {
+        const total = submissions.length;
+        const authCount = submissions.filter(s => Boolean(s.user_id)).length;
+        const anonCount = total - authCount;
+        statsEl.hidden = total === 0;
+        statTotal.textContent = `Total: ${total}`;
+        statAuth.textContent = `Cu cont: ${authCount}`;
+        statAnon.textContent = `Fără cont: ${anonCount}`;
+      }
+
       async function checkAccessAndLoad() {
-        if (!cloud) {
+        if (!cloud || (typeof cloud.isReady === "function" && !cloud.isReady())) {
           showStatus("Eroare: Modulul Supabase nu a fost încărcat.", "error");
           return;
         }
@@ -543,20 +186,12 @@
 
         const profile = await cloud.getProfile();
         if (profile?.role !== "admin") {
-          showStatus("Acces refuzat: Contul tău (" + user.email + ") nu are permisiuni de administrator.", "error");
+          showStatus(`Acces refuzat: Contul tău (${user.email}) nu are permisiuni de administrator.`, "error");
           tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color: var(--red);">Nu ai permisiunea de a vizualiza aceste date.</td></tr>`;
           return;
         }
 
-        loadData();
-      }
-
-      function showStatus(text, type) {
-        if (!text) {
-          statusEl.innerHTML = "";
-          return;
-        }
-        statusEl.innerHTML = `<div class="status-alert status-${type}">${text}</div>`;
+        await loadData();
       }
 
       async function loadData() {
@@ -566,25 +201,27 @@
         try {
           submissions = await cloud.adminGetSubmissions();
           showStatus("", "");
+          updateStats();
 
-          if (!submissions || submissions.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--muted);">Nu există încă completări în baza de date.</td></tr>`;
+          const list = getFilteredSubmissions();
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--muted);">Nu există completări pentru filtrul selectat.</td></tr>`;
             return;
           }
 
-          renderSubmissions();
+          renderSubmissions(list);
         } catch (err) {
+          statsEl.hidden = true;
           showStatus("Eroare la încărcarea datelor: " + err.message, "error");
           tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--red);">Eroare: ${escapeHtml(err.message)}</td></tr>`;
         }
       }
 
-      function renderSubmissions() {
-        tbody.innerHTML = submissions.map(sub => {
+      function renderSubmissions(list) {
+        tbody.innerHTML = list.map(sub => {
           const ans = sub.answers || {};
           const sum = sub.results_summary || {};
 
-          // Formare detalii academice
           const profileLabel = ans.profile || "-";
           const classLabel = ans.clasa ? `Clasa a ${ans.clasa}-a` : "-";
           const subjectsList = Array.isArray(ans.subjects) && ans.subjects.length
@@ -594,18 +231,15 @@
           const languageTests = `Engleză: <strong>${escapeHtml(ans.english || "-")}</strong> | SAT: <strong>${escapeHtml(ans.sat || "-")}</strong>${ans.german && ans.german !== "no" ? ` | DE: <strong>${escapeHtml(ans.german)}</strong>` : ""}${ans.french && ans.french !== "no" ? ` | FR: <strong>${escapeHtml(ans.french)}</strong>` : ""}`;
           const olympPrep = `Olimpiadă: <strong>${escapeHtml(ans.olymp || "nu")}</strong> | Pregătire examen: <strong>${escapeHtml(ans.prep || "-")}</strong>`;
 
-          // Formare detalii carieră & preferințe
           const salary = !ans.salary || ans.salary === "none" ? "Fără prioritate" : `${escapeHtml(ans.salary)} lei/lună`;
           const workStyle = Array.isArray(ans.work) && ans.work.length ? ans.work.join(", ") : "Nespecificat";
           const workWhere = ans.workWhere === "ro" ? "România" : ans.workWhere === "study" ? "Țara studiilor" : "Nu știe";
           const levels = Array.isArray(ans.levels) && ans.levels.length ? ans.levels.join(", ") : "-";
 
-          // Buget & Țări
           const budget = ans.budget || "-";
           const countries = Array.isArray(sub.countries) && sub.countries.length ? sub.countries.join(", ") : "-";
           const learnLang = ans.learnLang ? "Da" : "Nu";
 
-          // Domenii & Recomandări de top
           const domains = Array.isArray(ans.domains) && ans.domains.length
             ? ans.domains.map(d => `<span class="badge-sub" style="background:#fff1d6; color:#8a5800;">${escapeHtml(d)}</span>`).join("")
             : "-";
@@ -614,16 +248,16 @@
             : "-";
 
           const userCell = sub.user_id
-            ? `<span style="font-size:0.75rem; word-break:break-all; color:var(--muted);">${escapeHtml(sub.user_id)}</span>`
+            ? `<span class="badge-sub" style="background:#dcfce7; color:#166534;">Cu cont</span><br><span style="font-size:0.75rem; word-break:break-all; color:var(--muted);">${escapeHtml(sub.user_id)}</span>`
             : `<span class="badge-sub" style="background:#fef3c7; color:#92400e;">Fără cont (anonim)</span>`;
 
           const idxVal = typeof sum.academicIndex === "number" ? sum.academicIndex.toFixed(2) : "-";
 
           return `
             <tr>
-              <td><strong>${formatDateTime(sub.submitted_at)}</strong></td>
+              <td><strong>${escapeHtml(formatDateTime(sub.submitted_at))}</strong></td>
               <td>${userCell}</td>
-              <td><span style="font-weight:800; font-size:1.1rem; color:var(--accent);">${idxVal}</span></td>
+              <td><span style="font-weight:800; font-size:1.1rem; color:var(--accent);">${escapeHtml(idxVal)}</span></td>
               <td>
                 <div class="details-box">
                   <div><strong>Profil:</strong> ${escapeHtml(profileLabel)} (${escapeHtml(classLabel)})</div>
@@ -635,7 +269,7 @@
               </td>
               <td>
                 <div class="details-box">
-                  <div><strong>Salariu țintă:</strong> ${escapeHtml(salary)}</div>
+                  <div><strong>Salariu țintă:</strong> ${salary}</div>
                   <div><strong>Stil lucru:</strong> ${escapeHtml(workStyle)}</div>
                   <div><strong>Unde va lucra:</strong> ${escapeHtml(workWhere)}</div>
                   <div><strong>Tip studii:</strong> ${escapeHtml(levels)}</div>
@@ -645,7 +279,7 @@
                 <div class="details-box">
                   <div><strong>Buget taxă:</strong> ${escapeHtml(budget)}</div>
                   <div><strong>Țări alese:</strong> <strong>${escapeHtml(countries)}</strong></div>
-                  <div><strong>Învață limba țării:</strong> ${learnLang}</div>
+                  <div><strong>Învață limba țării:</strong> ${escapeHtml(learnLang)}</div>
                 </div>
               </td>
               <td>
@@ -662,11 +296,21 @@
         }).join("");
       }
 
+      filterSelect.addEventListener("change", () => {
+        const list = getFilteredSubmissions();
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--muted);">Nu există completări pentru filtrul selectat.</td></tr>`;
+          return;
+        }
+        renderSubmissions(list);
+      });
+
       btnRefresh.addEventListener("click", loadData);
 
       btnExport.addEventListener("click", () => {
-        if (!submissions || submissions.length === 0) {
-          alert("Nu există date de exportat.");
+        const list = getFilteredSubmissions();
+        if (!list.length) {
+          alert("Nu există date de exportat pentru filtrul selectat.");
           return;
         }
 
@@ -681,7 +325,7 @@
           "top_programe_recomandate"
         ];
 
-        const rows = submissions.map(sub => {
+        const rows = list.map(sub => {
           const ans = sub.answers || {};
           const sum = sub.results_summary || {};
 
@@ -725,8 +369,9 @@
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
+        const suffix = filterSelect.value === "all" ? "Toate" : filterSelect.value === "auth" ? "CuCont" : "Anonime";
         a.href = url;
-        a.download = `UniFinder_Admin_Completari_${new Date().toISOString().split("T")[0]}.csv`;
+        a.download = `UniFinder_Admin_${suffix}_${new Date().toISOString().split("T")[0]}.csv`;
         a.click();
         URL.revokeObjectURL(url);
       });
