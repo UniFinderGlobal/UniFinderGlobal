@@ -2,6 +2,21 @@
 <!doctype html>
 <html lang="ro">
 <head>
+  <div id="cloud-bar">
+  <span id="cloud-status">Neautentificat</span>
+  <input id="auth-email" type="email" placeholder="Email">
+  <input id="auth-pass" type="password" placeholder="Parolă">
+  <button id="btn-login" type="button">Intră</button>
+  <button id="btn-signup" type="button">Creează cont</button>
+  <button id="btn-logout" type="button" style="display:none;">Ieși</button>
+  <button id="btn-admin" type="button" style="display:none;">Panou Admin</button>
+</div>
+
+<section id="admin-panel" style="display:none;">
+  <h3>Completări utilizatori</h3>
+  <button id="btn-export-csv" type="button">Export CSV</button>
+  <div id="admin-submissions"></div>
+</section>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="js/supabase-sync.js"></script>
   <meta charset="utf-8">
