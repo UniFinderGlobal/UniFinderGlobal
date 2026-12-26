@@ -53,21 +53,26 @@ window.UniFinderCloud = {
   },
   async submitQuiz(answers, resultsSummary, countries = []) {
     const user = await this.getUser();
-    if (!user) return { error: new Error("Not authenticated") };
     return sb.from("quiz_submissions").insert({
-      user_id: user.id,
+      user_id: user ? user.id : null,
       answers,
       results_summary: resultsSummary,
       countries
     });
   },
   async adminGetSubmissions() {
+    const user = await this.getUser();
+    if (!user) throw new Error("Trebuie să fii autentificat.");
+    const profile = await this.getProfile();
+    if (profile?.role !== "admin") throw new Error("Acces permis doar administratorilor.");
+
     const { data, error } = await sb
       .from("quiz_submissions")
-      .select("id, user_id, countries, results_summary, submitted_at")
+      .select("id, user_id, answers, countries, results_summary, submitted_at")
       .order("submitted_at", { ascending: false })
       .limit(200);
     if (error) throw error;
     return data || [];
   }
 };
+```[cite: 6]
