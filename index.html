@@ -176,17 +176,6 @@
     <!-- COMPARAȚIE -->
     <section id="compare" class="section compare-section" hidden></section>
 
-    <!-- PANOU ADMIN -->
-    <section id="admin-panel" class="section section-alt" style="display:none;">
-      <div class="wrap">
-        <div class="admin-head">
-          <h2 class="section-title">Completări utilizatori (Admin)</h2>
-          <button id="btn-export-csv" type="button" class="btn btn-ghost btn-small">Export CSV</button>
-        </div>
-        <div id="admin-submissions"></div>
-      </div>
-    </section>
-
     <!-- CATALOG -->
     <section id="catalog" class="section">
       <div class="wrap">
@@ -297,18 +286,9 @@
       const cloud = window.UniFinderCloud;
       if (!cloud) return;
 
-      let lastSubmissions = [];
-
       const modal = document.getElementById("auth-modal");
       const openBtn = document.getElementById("btn-auth-open");
       const closeBtn = document.getElementById("btn-auth-close");
-
-      const escapeHtml = (val) =>
-        String(val ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
 
       const openModal = () => {
         if (modal) modal.style.display = "flex";
@@ -329,14 +309,12 @@
         const loggedInBox = document.getElementById("auth-logged-in");
         const statusEl = document.getElementById("cloud-status");
         const btnAdmin = document.getElementById("btn-admin");
-        const adminPanel = document.getElementById("admin-panel");
 
         if (!user) {
           if (openBtn) openBtn.textContent = "Log in";
           if (loggedOutBox) loggedOutBox.style.display = "grid";
           if (loggedInBox) loggedInBox.style.display = "none";
           if (btnAdmin) btnAdmin.style.display = "none";
-          if (adminPanel) adminPanel.style.display = "none";
           return;
         }
 
@@ -348,7 +326,6 @@
         const profile = await cloud.getProfile();
         const isAdmin = profile?.role === "admin";
         if (btnAdmin) btnAdmin.style.display = isAdmin ? "" : "none";
-        if (!isAdmin && adminPanel) adminPanel.style.display = "none";
       }
 
       document.getElementById("btn-login")?.addEventListener("click", async () => {
@@ -375,53 +352,9 @@
         closeModal();
       });
 
-      document.getElementById("btn-admin")?.addEventListener("click", async () => {
-        const panel = document.getElementById("admin-panel");
-        const target = document.getElementById("admin-submissions");
-        if (!panel || !target) return;
-
+      document.getElementById("btn-admin")?.addEventListener("click", () => {
         closeModal();
-        panel.style.display = "";
-        panel.scrollIntoView({ behavior: "smooth", block: "start" });
-        target.textContent = "Se încarcă...";
-
-        try {
-          lastSubmissions = await cloud.adminGetSubmissions();
-          if (!lastSubmissions.length) {
-            target.textContent = "Nu există încă completări.";
-            return;
-          }
-          const rowsHtml = lastSubmissions
-            .map((r) =>
-              `<tr><td>${escapeHtml(r.submitted_at)}</td><td>${escapeHtml(r.user_id)}</td><td>${escapeHtml((r.countries || []).join(", "))}</td></tr>`
-            )
-            .join("");
-          target.innerHTML = `<table border="1" cellpadding="6"><thead><tr><th>Data</th><th>User ID</th><th>Țări</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
-        } catch (e) {
-          target.textContent = "Eroare: " + e.message;
-        }
-      });
-
-      document.getElementById("btn-export-csv")?.addEventListener("click", () => {
-        const header = ["id", "user_id", "countries", "submitted_at"];
-        const lines = [
-          header.join(","),
-          ...lastSubmissions.map((r) =>
-            [
-              JSON.stringify(r.id ?? ""),
-              JSON.stringify(r.user_id ?? ""),
-              JSON.stringify((r.countries || []).join(" | ")),
-              JSON.stringify(r.submitted_at ?? "")
-            ].join(",")
-          )
-        ];
-        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "quiz_submissions.csv";
-        a.click();
-        URL.revokeObjectURL(url);
+        window.location.href = "admin.html";
       });
 
       refreshCloudUI();
@@ -429,3 +362,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
