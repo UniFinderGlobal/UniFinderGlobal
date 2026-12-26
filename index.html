@@ -1,16 +1,15 @@
-
 <!doctype html>
 <html lang="ro">
 <head>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="js/supabase-sync.js"></script>
+  <script defer src="js/supabase-sync.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UniFinder Global — Consiliere vocațională</title>
   <meta name="description" content="UniFinder Global: chestionar de consiliere vocațională pentru elevii de clasa a XI-a și a XII-a. Găsește facultăți publice în România, Olanda, Germania, Spania, Norvegia și Suedia, cu șansele tale de admitere.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://unifinder-global-iota.vercel.app/">
-<script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ro_RO">
   <meta property="og:site_name" content="UniFinder Global">
@@ -73,6 +72,15 @@
         <a href="#premium">Premium</a>
         <a href="#quiz" class="btn btn-small" data-start>Începe testul</a>
       </nav>
+      <div id="cloud-bar" class="cloud-bar">
+        <span id="cloud-status">Neautentificat</span>
+        <input id="auth-email" type="email" placeholder="Email" autocomplete="email">
+        <input id="auth-pass" type="password" placeholder="Parolă" autocomplete="current-password">
+        <button id="btn-login" type="button" class="btn btn-small">Intră</button>
+        <button id="btn-signup" type="button" class="btn btn-small btn-ghost">Creează cont</button>
+        <button id="btn-logout" type="button" class="btn btn-small btn-ghost" style="display:none;">Ieși</button>
+        <button id="btn-admin" type="button" class="btn btn-small" style="display:none;">Panou Admin</button>
+      </div>
     </div>
   </header>
 
@@ -153,6 +161,17 @@
 
     <!-- COMPARAȚIE -->
     <section id="compare" class="section compare-section" hidden></section>
+
+    <!-- PANOU ADMIN -->
+    <section id="admin-panel" class="section section-alt" style="display:none;">
+      <div class="wrap">
+        <div class="admin-head">
+          <h2 class="section-title">Completări utilizatori (Admin)</h2>
+          <button id="btn-export-csv" type="button" class="btn btn-ghost btn-small">Export CSV</button>
+        </div>
+        <div id="admin-submissions"></div>
+      </div>
+    </section>
 
     <!-- CATALOG -->
     <section id="catalog" class="section">
@@ -259,5 +278,120 @@
   <script src="js/data-core.js" defer></script>
   <script src="js/data-extensions.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script defer>
+    document.addEventListener("DOMContentLoaded", () => {
+      const cloud = window.UniFinderCloud;
+      if (!cloud) return;
+
+      let lastSubmissions = [];
+
+      const escapeHtml = (val) =>
+        String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      async function refreshCloudUI() {
+        const user = await cloud.getUser();
+        const statusEl = document.getElementById("cloud-status");
+        const btnLogin = document.getElementById("btn-login");
+        const btnSignup = document.getElementById("btn-signup");
+        const btnLogout = document.getElementById("btn-logout");
+        const btnAdmin = document.getElementById("btn-admin");
+        const adminPanel = document.getElementById("admin-panel");
+
+        if (!user) {
+          statusEl.textContent = "Neautentificat";
+          btnLogin.style.display = "";
+          btnSignup.style.display = "";
+          btnLogout.style.display = "none";
+          btnAdmin.style.display = "none";
+          adminPanel.style.display = "none";
+          return;
+        }
+
+        statusEl.textContent = user.email;
+        btnLogin.style.display = "none";
+        btnSignup.style.display = "none";
+        btnLogout.style.display = "";
+
+        const profile = await cloud.getProfile();
+        const isAdmin = profile?.role === "admin";
+        btnAdmin.style.display = isAdmin ? "" : "none";
+        if (!isAdmin) adminPanel.style.display = "none";
+      }
+
+      document.getElementById("btn-login")?.addEventListener("click", async () => {
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-pass").value;
+        const { error } = await cloud.signIn(email, password);
+        if (error) return alert(error.message);
+        await refreshCloudUI();
+      });
+
+      document.getElementById("btn-signup")?.addEventListener("click", async () => {
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-pass").value;
+        const { error } = await cloud.signUp(email, password);
+        if (error) return alert(error.message);
+        alert("Cont creat. Verifică emailul dacă este activată confirmarea.");
+        await refreshCloudUI();
+      });
+
+      document.getElementById("btn-logout")?.addEventListener("click", async () => {
+        await cloud.signOut();
+        await refreshCloudUI();
+      });
+
+      document.getElementById("btn-admin")?.addEventListener("click", async () => {
+        const panel = document.getElementById("admin-panel");
+        const target = document.getElementById("admin-submissions");
+        panel.style.display = panel.style.display === "none" ? "" : "none";
+        if (panel.style.display === "none") return;
+
+        target.textContent = "Se încarcă...";
+        try {
+          lastSubmissions = await cloud.adminGetSubmissions();
+          if (!lastSubmissions.length) {
+            target.textContent = "Nu există încă completări.";
+            return;
+          }
+          const rowsHtml = lastSubmissions
+            .map((r) =>
+              `<tr><td>${escapeHtml(r.submitted_at)}</td><td>${escapeHtml(r.user_id)}</td><td>${escapeHtml((r.countries || []).join(", "))}</td></tr>`
+            )
+            .join("");
+          target.innerHTML = `<table border="1" cellpadding="6"><thead><tr><th>Data</th><th>User ID</th><th>Țări</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+        } catch (e) {
+          target.textContent = "Eroare: " + e.message;
+        }
+      });
+
+      document.getElementById("btn-export-csv")?.addEventListener("click", () => {
+        const header = ["id", "user_id", "countries", "submitted_at"];
+        const lines = [
+          header.join(","),
+          ...lastSubmissions.map((r) =>
+            [
+              JSON.stringify(r.id ?? ""),
+              JSON.stringify(r.user_id ?? ""),
+              JSON.stringify((r.countries || []).join(" | ")),
+              JSON.stringify(r.submitted_at ?? "")
+            ].join(",")
+          )
+        ];
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "quiz_submissions.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      refreshCloudUI();
+    });
+  </script>
 </body>
 </html>
